@@ -131,8 +131,9 @@ enabled = true
 enabled = true
 
 [tui]
-status_line = ["model-with-reasoning", "git-branch", "context-remaining", "five-hour-limit", "weekly-limit", "used-tokens"]
+status_line = ["project-name", "hostname", "git-branch", "model-with-reasoning", "weekly-limit"]
 screen_reader_detection_done = true
+status_line_use_colors = true
 
 [tui.model_availability_nux]
 "gpt-5.5" = 4
@@ -516,6 +517,12 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/home/harper/workspace/2389/office-helper"]
+trust_level = "trusted"
+
+[projects."/Users/harper/Public/src/2389/spaceport"]
+trust_level = "trusted"
+
+[projects."/Users/harper/Public/src/2389/2389-os-pact"]
 trust_level = "trusted"
 
 [desktop]
