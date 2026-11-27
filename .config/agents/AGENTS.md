@@ -104,7 +104,7 @@ Favor explicit contracts, observable state, clear ownership, and modular boundar
 # Version control
 
 - Use Git for lasting work. Initialize new projects; for existing directories without Git, suggest it once and proceed without initializing, branches, or worktrees.
-- Work in a dedicated worktree on a task branch. Reuse one belonging to this task; otherwise create a worktree with a WIP or existing task branch. Preserve other worktrees' uncommitted work. Merge to main through a PR or explicit merge.
+- Work on a task branch in a dedicated worktree. Place new worktrees under `.worktrees/<task>/` at the root of the repository’s main checkout. Keep `/.worktrees/` ignored by Git. Reuse an existing worktree for the same task. Preserve other worktrees' uncommitted work. Merge to main through a PR or explicit merge.
 - Refresh Git state before editing, committing, and handoff. Reconcile concurrent changes; never overwrite, revert, or claim work you can't attribute to this task. Work around existing changes and flag them only when they collide.
 - Commit frequently using concise, imperative, present-tense Conventional Commits. Commit journals in our projects, not shared repos. Never `git add -A` without a just-run `git status`.
 - Never bypass hooks without explicit permission, including `--no-verify`, `--no-hooks`, or `--no-pre-commit-hook`. On failure, read the full output, fix the failing tool's root cause, rerun, then commit. Pressure isn't permission.
