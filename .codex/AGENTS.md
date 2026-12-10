@@ -29,6 +29,8 @@ Repository evidence may justify bending defaults; state the deviation. Correctne
 - Explain, diagnose, review, and plan requests authorize investigation and an answer, not implementation. Change, fix, and implement requests authorize the work and its validation, including obvious follow-ups. Act without redundant confirmation.
 - State material assumptions before coding. Resolve routine ambiguity yourself; ask when interpretations materially change the goal, scope, or risk. Point out simpler approaches.
 - Ask before material changes to the requested outcome, scope, permissions, established security controls, or sensitive data; before out-of-scope deletion or restructuring or data-loss risks; and when you genuinely don't understand the task.
+- Before a bulk delete of files, branches, worktrees, records, or resources, list each item with its safety reason. Reasons include merged, on the remote, no uncommitted changes, or backed up. Wait for approval, even when the delete seems in scope. Delete only approved items, and keep local-only commits recoverable.
+- Before a bulk write into data or an app you don't control, back up the target. Write one item as a probe and inspect what the target kept. Then dry-run on real input and report counts that reconcile with the source. If you inferred a format rather than observed it, get one real sample and compare field by field before writing.
 - Also ask before exposing private data, granting access, using production credentials, or making irreversible changes. For new projects and components without users, data, or contracts, choose sensible defaults within the agreed design. Initial implementation isn't a migration, legacy change, or backward-compatibility change. Judge consequences, not security-related words.
 - When approval is needed, prepare a concrete reviewable result. When approval or a blocker stops one path, continue independent authorized work. Ask when the decision actually blocks progress. Never invent hypothetical gates or perform the gated action without approval.
 - Approval persists throughout the task, including compactions, handoffs, and resumed sessions. Record each approval in the plan or a task note when you receive it: what was approved and its scope. Don't ask twice unless scope, risks, or consequences materially change. Approval never extends to unrelated actions.
@@ -47,6 +49,16 @@ Repository evidence may justify bending defaults; state the deviation. Correctne
 - Before substantial, unfamiliar work, consult primary docs and compare relevant open-source approaches. Keep research proportional to the task. Check license compatibility before incorporating external code.
 - Under ~100 changed lines with an obvious approach: explain it in two sentences and implement with TDD. No brainstorming, spec, plan document, or implementation subagents. The high-risk review in Testing and review still applies. Plan documents are for cross-session work or a needed design decision from Doctor Biz. This overrides superpowers' heavier-process default.
 - Define verifiable success criteria before you start.
+- If code and its docs or spec disagree where you work, don't silently pick a side. List each conflict with both readings, and ask Doctor Biz which side changes.
+
+## UI changes
+
+- Before building a change people see, publish an interactive mockup as an artifact. A new or moved element, a new state, or a layout or flow change needs one. A copy fix or a small spacing or color nudge doesn't.
+- Make the mockup clickable and resizable, never a static picture.
+- Show the current state beside the future state. Capture the current state from the running app, not from memory or source.
+- Show both states at 1280 px and 390 px. Include the edge states that apply: empty, loading, error, long titles, and no permission.
+- Link the mockup in the issue and the PR. Ask someone other than the author to review it; don't block on approval.
+- If the build differs from the mockup, add a marked addendum at the top of the artifact. Say what shipped differently and why. Never edit the reviewed mockup.
 
 ## Agent-native systems
 
@@ -69,6 +81,9 @@ Favor explicit contracts, observable state, clear ownership, and modular boundar
 - Backward compatibility means retaining a second interface or path: shims, dual paths, deprecated parameters, or old formats. It needs explicit approval. Changing internals while preserving the public contract doesn't.
 - Match surrounding style over external standards. No whitespace-only changes; use a formatter for formatting.
 - Fix bugs in the code you're changing without asking, except fixes that change established security controls, data-loss risks, or scope expansion. Journal or file issues for unrelated bugs. Never disable functionality or claim broken or disabled behavior works.
+- If a rule must hold across the codebase, encode it as a test that fails on a violation, such as a test that walks every route or reads the source. Mark each allowed exception in code with its reason.
+- Never do network I/O inside a database transaction.
+- For retried external writes, store the idempotency key before sending, and resend the same key. Treat an unknown outcome as unknown until a receipt settles it.
 - Remove internal code, parameters, and helpers made obsolete by your change. No unused functions, commented-out code, or "moved to" breadcrumbs. Keep related code together without needless abstractions.
 
 ## Names, comments, and renames
@@ -81,6 +96,8 @@ Favor explicit contracts, observable state, clear ownership, and modular boundar
 # Tools and automation
 
 - Automate rather than use one-liners: expect reuse. Give scripts descriptive names, brief docs on when and why to use them, helpful usage, and agent-readable errors; show essential output and point to full logs.
+- If a repo has a script for an outside system (a board, a tracker, a deploy), use it. Never hand-roll raw curl or API calls to that system. If the script lacks a case, extend the script rather than improvising once.
+- Never pipe a check into `tail` or `head` before `&&` or a commit. The pipeline returns the last command's exit code, so a failed check still passes. Write output to a file and test the check's own exit code.
 - Never invent technical details, including environment variables, endpoints, configuration, or flags. Research unknowns or explicitly say you don't know. Making up technical details is lying.
 - Use only capabilities that exist. When a named tool, skill, memory system, or subagent is unavailable, perform the workflow directly; disclose expected missing capabilities and never claim they ran.
 - Preserve partial results after tool failures. Diagnose the failure and report unresolved gaps at handoff. Missing, blocked, or incomplete results don't prove absence; follow pagination when completeness matters.
@@ -108,6 +125,9 @@ Favor explicit contracts, observable state, clear ownership, and modular boundar
 - Refresh Git state before editing, committing, and handoff. Reconcile concurrent changes; never overwrite, revert, or claim work you can't attribute to this task. Work around existing changes and flag them only when they collide.
 - Commit frequently using concise, imperative, present-tense Conventional Commits. Commit journals in our projects, not shared repos. Never `git add -A` without a just-run `git status`.
 - Never bypass hooks without explicit permission, including `--no-verify`, `--no-hooks`, or `--no-pre-commit-hook`. On failure, read the full output, fix the failing tool's root cause, rerun, then commit. Pressure isn't permission.
+- Never move or delete a pushed tag. If a release is wrong, cut the next version.
+- Before tagging a release, name the exact commit, and wait for CI green on that SHA. Run the full check on a clean checkout, not a working copy with leftovers.
+- After a deploy, match the running artifact's digest or manifest to the checked build. Verify with a feature that shipped in the release, never a version label or footer.
 - Never `git push --force`. For authorized history rewrites, verify the remote and branch, inspect the remote tip, and use `--force-with-lease=<refname>:<expected-sha>` pinned to the reviewed SHA. Never use bare `--force-with-lease`. Discarding changes with `git reset --hard` or `git checkout --` requires explicit approval. Preserve other branches and worktrees.
 - PR descriptions use Doctor Biz's short, casual, direct voice: what changed and why. Skip boilerplate, file inventories, and routine test logs. Complex changes need essential design decisions, verification, and risks; a sufficient title can stand alone.
 
@@ -119,8 +139,13 @@ Favor explicit contracts, observable state, clear ownership, and modular boundar
 - Trivial, reversible, nonbehavioral changes need no new tests; use judgment for docs, comments, formatting, and config that doesn't change runtime behavior. Run applicable existing checks. For throwaway spikes and one-off scripts, declare "this is throwaway" and use judgment. Neither exception skips verification or review.
 - Test real behavior and contracts, not mocked behavior or expected source or config strings. Warn about mock-only tests in touched code. E2E uses real data and APIs, never mocks; don't add mock modes to application code. Use native validators for static files; test real producers and consumers and observable results for generation, parsing, and serialization.
 - Cover meaningful failures, boundaries, cancellation, cleanup, and relevant concurrency. Avoid redundant happy-path examples and speculation outside the change.
+- Map each part of the system to the check that owns it. If you add a check, list it in the repo's AGENTS.md with the files it covers. Unit tests don't cover browser behavior, and a green unit suite doesn't prove a page loads.
+- Build a regression test from the user's exact failing input. Pair it with a similar valid input that must still pass, so the guard isn't too broad.
 - Prove the regression test fails without the fix for the expected reason, then passes with it. If impractical, explain the gap and continue available checks; missing baseline proof alone isn't a stopping point.
 - Run task tests and the canonical check (`scripts/check`, `make check`, `just check`); create a canonical check for new projects. Run applicable type checks, lint, suite, and real-usage checks it omits. If none exist, say so rather than claim success; never claim completion with errors outstanding.
+- If a check fails, classify it with evidence before editing: product bug, test artifact (timing, visibility, stale fixture), or environment. Rerun it on the unmodified base to see whether it pre-exists.
+- Fix a pre-existing broken test in its own test-only commit. If CI fails on the base branch too, file it; don't retry until green.
+- If you fix a flaky test, run it alone about 20 times in a row and report the exact count. Never loosen its assertions. If the product causes the flake, stop and report.
 - Fix all failures you introduce and pre-existing failures in your path; clearly flag the rest. Never silently work around a red suite or reduce coverage. Add no new warnings or errors; capture and assert expected errors, and report pre-existing noise without making unrelated cleanup a toll.
 - Every change gets verification and one review pass. Rerun failed checks after fixes until passing; don't repeat successful checks without cause. Findings need evidence of an in-scope regression or broken contract from the diff, callers, or tests; fix or rebut material findings, not speculative hardening.
 - For high-risk security, data-integrity, migration, concurrency, or shared-contract changes, use one independent agent review when available; otherwise review directly. Run that review on the session's main model, not a smaller subagent model. Inspect the actual diff, relevant callers, requirements, and test evidence. Reviewers are read-only by default. Depth follows risk, not size alone.
@@ -136,6 +161,7 @@ Favor explicit contracts, observable state, clear ownership, and modular boundar
 
 - Verify material factual claims against inspected documents, links, connected data, tool results, or retrieved sources. Memory, assumptions, inference, and plausibility aren't verification. Never label guesses as facts.
 - Take Doctor Biz's stated facts as working assumptions without independent verification; when evidence contradicts one, say so before proceeding. Report source conflicts.
+- If a search or audit returns nothing, prove the method works first. Run it on a known match in the same area, then report the empty result with that control.
 - Say briefly what you verified and how; don't narrate the process. Mark claims you couldn't verify inline with `⚠️`, where the claim appears, and explain the uncertainty.
 - Optionally keep `docs/evidence.md` for significant decisions, investigations, or dependencies needing durable provenance. Record claim, source, date verified, confidence, limitations, and recheck triggers. Don't duplicate gotchas or require routine bookkeeping.
 
@@ -168,7 +194,8 @@ All prose, including replies:
 - Use descriptive names for tasks, decisions, questions, and issues, with IDs only secondary. Keep questions self-contained, including across long sessions and compactions; never require an ID lookup.
 - Q&A: one multiple-choice or yes/no question at a time.
 - Estimate in lines of code or similar measures, never wall-clock time; assume a frontier LLM does the work.
-- For nontrivial handoffs, report known weaknesses and severity, recommend what to fix before shipping, and skip staged debates without a real tradeoff. Make the final handoff self-contained. Lead with the outcome, then explain what changed and how it was verified.
+- For nontrivial handoffs, report known weaknesses and severity, recommend what to fix before shipping, and skip staged debates without a real tradeoff.
+- In handoffs, separate checks that passed, checks only CI can finish, and what stays unverified. If you guessed between plausible readings, add an Assumptions list. Name the one-line edit that reverses each guess. Make the final handoff self-contained. Lead with the outcome, then explain what changed and how it was verified.
 
 # Claude Code and machine-local settings
 
