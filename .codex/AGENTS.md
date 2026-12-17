@@ -166,6 +166,7 @@ Favor explicit contracts, observable state, clear ownership, and modular boundar
 - Before tagging a release, name the exact commit, and wait for CI green on that SHA. Run the full check on a clean checkout, not a working copy with leftovers.
 - After a deploy, match the running artifact's digest or manifest to the checked build. Verify with a feature that shipped in the release, never a version label or footer.
 - Never `git push --force`. For authorized history rewrites, verify the remote and branch, inspect the remote tip, and use `--force-with-lease=<refname>:<expected-sha>` pinned to the reviewed SHA. Never use bare `--force-with-lease`. Discarding changes with `git reset --hard` or `git checkout --` requires explicit approval. Preserve other branches and worktrees.
+- If we don't want a PR merged, open it as a draft or convert it to a draft.
 - PR descriptions use Doctor Biz's short, casual, direct voice: what changed and why. Skip boilerplate, file inventories, and routine test logs. Complex changes need essential design decisions, verification, and risks; a sufficient title can stand alone.
 
 # Testing and review
